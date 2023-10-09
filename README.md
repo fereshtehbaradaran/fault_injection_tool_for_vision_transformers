@@ -1,6 +1,6 @@
 # Fault Injection Tool For Vision Transformers(VIT)
 
-This repository contains Python scripts for injecting faults into PyTorch vision transformer models. It uses PyTorch and PyTorchFi for fault injection and focuses on weight error injection.
+This repository contains Python scripts for injecting faults into PyTorch vision transformer models.
 
 ## Installation 
 To install the required packages, run the following command: 
