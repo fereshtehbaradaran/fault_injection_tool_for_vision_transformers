@@ -8,8 +8,8 @@ class faultyModel(fault_injection):
     def fi_reset(self):
         pass
     
-    def _fi_state_reset(self):
-        pass
+    # def _fi_state_reset(self):
+    #     pass
     
     def _traverse_model_set_hooks(self, model, layer_types):
         pass
@@ -97,4 +97,7 @@ class faultyModel(fault_injection):
         pass
 
     def print_pytorchfi_layer_summary(self):
-        pass 
+        pass
+    
+    def change_original_model(self, new_model):
+        self.original_model = new_model
