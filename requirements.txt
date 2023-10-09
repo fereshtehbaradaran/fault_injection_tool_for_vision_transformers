@@ -1,2 +1,2 @@
-torch>=2.0.1
-pytorchfi>=0.6.0
+Python >=3
+torch >= 2.0.1
