@@ -1,8 +1,8 @@
-import logging
 from struct import pack,unpack
 import random
 from math import prod
 from pytorchfi import *
+
 
 # Helper functions
 
@@ -67,7 +67,6 @@ def random_weight_location(pfi, layer=-1):
     pass
 
 
-# Weight Perturbation Models
 def random_weight_inj(pfi, corrupt_layer=-1):
     """
     Inject a single fault into a given PyTorch model at a random weight location.
