@@ -64,7 +64,15 @@ def calculateNumberOfAllBits(model):
 
 
 def random_weight_location(pfi, layer=-1):
-    pass
+    if layer == -1:
+        layer = random.randint(0, 2)
+        
+    if layer == 0:
+        pass
+    elif layer == 1:
+        pass
+    else:
+        pass
 
 
 def random_weight_inj(pfi, corrupt_layer=-1):
@@ -79,7 +87,7 @@ def random_weight_inj(pfi, corrupt_layer=-1):
     PyTorch faulty model: The corrupted model.
     """
     
-    layer, k, c_in, kH, kW = random_weight_location(pfi, corrupt_layer)
+    layer, k, c_in, kH, kW = random_weight_location(pfi, corrupt_layer)  ##TODO: must be changed
     
     origVal = pfi.get_original_value(layer, k, c_in, kH, kW)
     
