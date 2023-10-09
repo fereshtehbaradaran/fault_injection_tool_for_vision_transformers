@@ -73,7 +73,6 @@ def random_weight_inj(pfi, corrupt_layer=-1):
     pass
 
 def random_weight_inj_BER (pfi, ber, corrupt_layer=-1):
-    
     """
     Inject faults into a PyTorchFi model according to a specific Bit Error Rate (BER).
     
@@ -94,6 +93,7 @@ def random_weight_inj_BER (pfi, ber, corrupt_layer=-1):
     corruptedBits = int(allBits * ber)
     
     for i in range(corruptedBits):
-        pfi = random_weight_inj(pfi, corrupt_layer)
+        model = random_weight_inj(pfi, corrupt_layer)
+        pfi.change_original_model(model)
         
     return pfi
