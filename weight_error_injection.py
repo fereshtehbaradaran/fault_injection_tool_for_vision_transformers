@@ -7,7 +7,6 @@ from pytorchfi import *
 # Helper functions
 
 def bitflip(x):
-    
     """
     Flip a random bit in the binary representation of a given float number x.
     Assumes that the float is a 32-bit single-precision number.
@@ -70,19 +69,44 @@ def random_weight_location(pfi, layer=-1):
 
 # Weight Perturbation Models
 def random_weight_inj(pfi, corrupt_layer=-1):
-    pass
+    """
+    Inject a single fault into a given PyTorch model at a random weight location.
+    
+    Parameters:
+    pfi (PyTorchFi model): The model to corrupt.
+    corrupt_layer (int): The index of the layer to corrupt. Default is -1, which means any layer.
+    
+    Returns:
+    PyTorch faulty model: The corrupted model.
+    """
+    
+    layer, k, c_in, kH, kW = random_weight_location(pfi, corrupt_layer)
+    
+    origVal = pfi.get_original_value(layer, k, c_in, kH, kW)
+    
+    if not isinstance(origVal, float):
+        raise TypeError("Expected a float for the original value.")
+    
+    faulty_val = bitflip(origVal)
+    
+    model = pfi.declare_weight_fi(
+        layer_num=layer, k=k, dim1=c_in, dim2=kH, dim3=kW, value=faulty_val
+    )
+    
+    return model
+
 
 def random_weight_inj_BER (pfi, ber, corrupt_layer=-1):
     """
-    Inject faults into a PyTorchFi model according to a specific Bit Error Rate (BER).
+    Inject faults into a PyTorch model according to a specific Bit Error Rate (BER).
     
     Parameters:
     pfi (PyTorchFi model): The model to corrupt.
     ber (float): The Bit Error Rate, should be between 0 and 1.
-    corrupt_layer (int): The index of the layer to corrupt. Default is -1.
+    corrupt_layer (int): The index of the layer to corrupt. Default is -1, which means any layer.
     
     Returns:
-    PyTorchFi model: The corrupted model.
+    PyTorch faulty model: The corrupted model.
     """
     
     # Ensure BER is between 0 and 1
@@ -96,4 +120,4 @@ def random_weight_inj_BER (pfi, ber, corrupt_layer=-1):
         model = random_weight_inj(pfi, corrupt_layer)
         pfi.change_original_model(model)
         
-    return pfi
+    return pfi.get_corrupted_model()
