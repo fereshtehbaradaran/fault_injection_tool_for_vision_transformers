@@ -1,35 +1,31 @@
 import random
-
-'''
-@ any 
-@ conv2d
-encoderblocks
-    @ key
-    @ query
-    @ value
-@ head
-
-each encoder layer
-linear functions
-layer norms
-GELU
-Droput
-'''
+import copy
+from helperFunctions import bitflip
+import torch
 
 
-class faultyModel_VIT:
+class faultInjectionModel:
+    
     def __init__(self, model):
         
         self.original_model = model
-        self.numberOfEncoders = len(list(list(model.children())[1].layers))
+        self.numberOfEncoderBlocks = len(list(list(model.children())[1].layers))
+        self.corrupted_model = copy.deepcopy(self.original_model)
         
-        self.corrupted_model = None
+        
     
-    
-    def get_random_location_conv(self):
+    def random_fault_in_conv(self):
         k, dim1, dim2, dim3 = self.original_model.conv_proj.weight.size()
         
-        return random.randint(0, k - 1), random.randint(0, dim1 - 1), random.randint(0, dim2 - 1), random.randint(0, dim3 - 1)
+        k, dim1, dim2, dim3 = random.randint(0, k - 1), random.randint(0, dim1 - 1), random.randint(0, dim2 - 1), random.randint(0, dim3 - 1)
+        original_value = self.original_model.conv_proj.weight[k][dim1][dim2][dim3]
+        faulty_value = bitflip(original_value)
+        
+        with torch.no_grad():
+            self.corrupted_model.conv_proj.weight[k][dim1][dim2][dim3] = faulty_value
+        
+        return self.corrupted_model
+    
     
     
     def get_random_location_encoders(self, layer_num = -1, qkv = None):
@@ -45,7 +41,28 @@ class faultyModel_VIT:
     
     
     
-    def get_random_location_head(self):
-        dim1, dim2 = self.model.heads.head.weight.size()
+    def random_fault_in_head(self):
+        dim1, dim2 = self.original_model.heads.head.weight.size()
         
-        return random.randin(0,dim1 - 1), random.randin(0,dim2 - 1)
+        dim1, dim2 = random.randin(0,dim1 - 1), random.randin(0,dim2 - 1)
+        original_value = self.original_model.heads.head.weight[dim1][dim2]
+        faulty_value = bitflip(original_value)
+        
+        with torch.no_grad():
+            self.corrupted_model.heads.head.weight[dim1][dim2] = faulty_value
+        
+        return self.corrupted_model    
+    
+    
+    
+    def get_number_of_encoderblocks(self):
+        return self.numberOfEncoderBlocks
+    
+    def change_original_model(self, new_model):
+        self.original_model = new_model
+        
+    def get_corrupted_model(self):
+        return self.corrupted_model
+    
+    def get_original_model(self):
+        return self.original_model
