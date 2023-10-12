@@ -27,7 +27,7 @@ class faultInjectionModel:
         return self.corrupted_model
     
     
-    def random_fault_in_layer_norm(self, block_number = -1):
+    def random_fault_in_layer_norm(self, block_number):
         
         if block_number == -1:
             block_number = random.randint(0, self.numberOfEncoderBlocks)
