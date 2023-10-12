@@ -27,6 +27,38 @@ class faultInjectionModel:
         return self.corrupted_model
     
     
+    def random_fault_in_layer_norm(self, block_number = -1):
+        
+        if block_number == -1:
+            block_number = random.randint(0, self.numberOfEncoderBlocks)
+            
+        if block_number == self.numberOfEncoderBlocks:
+            dim = self.original_model.encoder.ln.weight.size()
+            
+            dim = random.randint(0, dim - 1)
+            original_value = self.original_model.encoder.ln.weight[dim]
+            faulty_value = bitflip(original_value)
+        
+            with torch.no_grad():
+                self.corrupted_model.encoder.ln.weight[dim] = faulty_value
+                
+        
+        elif block_number >= 0 and block_number <= self.numberOfEncoderBlocks:
+            ln_num = random.randint(1,2)
+            exec("dim = self.original_model.encoder.layers.encoder_layer_{}.ln_{}.weight.size()".format(block_number, ln_num))
+            
+            dim = random.randint(0, dim - 1)
+            exec("original_value = self.original_model.encoder.layers.encoder_layer_{}.ln_{}.weight[dim]".format(block_number, ln_num))
+            faulty_value = bitflip(original_value)
+            
+            with torch.no_grad():
+                exec("self.corrupted_model.encoder.layers.encoder_layer_{}.ln_{}.weight[dim] = faulty_value".format(block_number, ln_num))
+            
+        else:
+            raise ValueError
+        
+        
+            
     
     def get_random_location_encoders(self, layer_num = -1, qkv = None):
         if layer_num == -1:
