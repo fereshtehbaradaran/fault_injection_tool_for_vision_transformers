@@ -41,34 +41,44 @@ class faultInjectionModel:
     
     
     def random_fault_in_layer_norm(self, block_number):
+        """
+        Injects a random fault into a random weight in a LayerNorm layer
+        of a given encoder block in the VIT model.
+        
+        Returns:
+            corrupted_model (torch.nn.Module): The model with the fault injected.
+        """
         
         if block_number == -1:
             block_number = random.randint(0, self.numberOfEncoderBlocks)
             
+            
         if block_number == self.numberOfEncoderBlocks:
             dim = self.original_model.encoder.ln.weight.size()
             
-            dim = random.randint(0, dim - 1)
-            original_value = self.original_model.encoder.ln.weight[dim]
+            rand_dim = random.randint(0, dim - 1)
+            original_value = self.original_model.encoder.ln.weight[rand_dim]
             faulty_value = bitflip(original_value)
         
             with torch.no_grad():
-                self.corrupted_model.encoder.ln.weight[dim] = faulty_value
+                self.corrupted_model.encoder.ln.weight[rand_dim] = faulty_value
+                
                 
         
         elif block_number >= 0 and block_number <= self.numberOfEncoderBlocks:
             ln_num = random.randint(1,2)
-            exec("dim = self.original_model.encoder.layers.encoder_layer_{}.ln_{}.weight.size()".format(block_number, ln_num))
+            dim = getattr(self.original_model.encoder.layers[block_number], f'ln_{ln_num}').weight.size()
             
-            dim = random.randint(0, dim - 1)
-            exec("original_value = self.original_model.encoder.layers.encoder_layer_{}.ln_{}.weight[dim]".format(block_number, ln_num))
+            rand_dim = random.randint(0, dim - 1)
+            original_value = getattr(self.original_model.encoder.layers[block_number], f'ln_{ln_num}').weight[rand_dim]
             faulty_value = bitflip(original_value)
             
             with torch.no_grad():
-                exec("self.corrupted_model.encoder.layers.encoder_layer_{}.ln_{}.weight[dim] = faulty_value".format(block_number, ln_num))
+                getattr(self.corrupted_model.encoder.layers[block_number], f'ln_{ln_num}').weight[rand_dim] = faulty_value
             
+        
         else:
-            raise ValueError
+            raise ValueError("Invalid block number provided.")
         
         
         return self.corrupted_model
