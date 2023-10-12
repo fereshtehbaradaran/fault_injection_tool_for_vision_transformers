@@ -86,26 +86,34 @@ class faultInjectionModel:
     
         
     def random_fault_in_linear(self, block_number):
+        """
+        Injects a random fault into a random weight in a linear layer
+        of a given encoder block in the VIT model.
+        
+        Returns:
+            corrupted_model (torch.nn.Module): The model with the fault injected.
+        """
         
         if block_number == -1:
             block_number = random.randint(0, self.numberOfEncoderBlocks - 1)
             
         if block_number >= 0 and block_number <= self.numberOfEncoderBlocks:
             mlp_num = random.randint(0, 1) * 3
-            exec("dim1 , dim2 = self.original_model.encoder.layers.encoder_layer_{}.mlp[{}].weight.size()".format(block_number, mlp_num))
+            dim1 , dim2 = self.original_model.encoder.layers[block_number].mlp[mlp_num].weight.size()
             
-            dim1, dim2 = random.randint(0, dim1 - 1), random.randint(0, dim2 - 1)
-            exec("original_value = self.original_model.encoder.layers.encoder_layer_{}.mlp[{}].weight[dim1][dim2]".format(block_number, mlp_num))
+            rand_dim1, rand_dim2 = random.randint(0, dim1 - 1), random.randint(0, dim2 - 1)
+            original_value = self.original_model.encoder.layers[block_number].mlp[mlp_num].weight[rand_dim1][rand_dim2]
             faulty_value = bitflip(original_value)
             
             with torch.no_grad():
-                exec("self.corrupted_model.encoder.layers.encoder_layer_{}.mlp[{}].weight[dim1][dim2] = faulty_value".format(block_number, mlp_num))
+                self.corrupted_model.encoder.layers[block_number].mlp[mlp_num].weight[rand_dim1][rand_dim2] = faulty_value
             
         else:
-            raise ValueError
+            raise ValueError("Invalid block number provided.")
         
         
         return self.corrupted_model
+            
             
             
     
