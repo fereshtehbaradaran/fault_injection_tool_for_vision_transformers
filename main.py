@@ -28,6 +28,7 @@ def check_layer_number(layer_number, layer_types):
     return layer_number
 
 
+
 def random_single_weight_injection(pfi, layer_number = -1, block_number = -1, layer_types = []):
     
     try:
@@ -40,18 +41,13 @@ def random_single_weight_injection(pfi, layer_number = -1, block_number = -1, la
     if layer_number == 0:
         return pfi.random_fault_in_conv()
     
-    elif layer_number == 1: # 0: layer norm, 1: kqv, 2: linear
+    elif layer_number == 1: 
         
         layer_norm = True if "layer norm" in layer_types else False
-        
-        query = True if "query" in layer_types else False
-        key = True if "key" in layer_types else False
-        value = True if "value" in layer_types else False
-        qkv = True if query or key or value else False
-        
+        qkv = True if "query" in layer_types or "key" in layer_types or "value" in layer_types else False
         linear = True if "linear" in layer_types else False
         
-        type = -1
+        type = -1 # 0: layer norm, 1: kqv, 2: linear
         if layer_types == [] or (layer_norm and linear and qkv):
             type = random.randint(0,2)
             
@@ -74,7 +70,18 @@ def random_single_weight_injection(pfi, layer_number = -1, block_number = -1, la
             
         else:
             raise ScenarioConflictError
-    
+        
+        
+        if type == 0:
+            return pfi.random_fault_in_layer_norm(block_number)
+            
+        elif type == 1:
+            return pfi.random_fault_in_qkv(block_number, layer_types)
+        
+        else:
+            return pfi.random_fault_in_linear(block_number)
+        
+        
     else:
         return pfi.random_fault_in_head()
     
