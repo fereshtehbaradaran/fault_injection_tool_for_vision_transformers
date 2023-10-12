@@ -6,6 +6,29 @@ import torch
 
 
 class faultInjectionModel:
+    """
+    This class is designed for performing fault injection experiments on Vision Transformer (ViT) models.
+    It provides various methods to inject faults into specific layers of a given neural network model, including:
+    - Convolutional Layers (`random_fault_in_conv`)
+    - Layer Normalization Layers (`random_fault_in_layer_norm`)
+    - Linear Layers (`random_fault_in_linear`)
+    - Query, Key, Value (QKV) Layers (`random_fault_in_qkv`)
+    - Head Layers (`random_fault_in_head`)
+
+    Each method randomly selects a weight tensor element from the specified layer and alters it using a bitflip operation.
+    The class maintains both the original and the corrupted versions of the model to facilitate comparison and analysis.
+
+    Attributes:
+    - original_model: The original, unaltered PyTorch model
+    - corrupted_model: A deep copy of the original model, subjected to fault injection
+    - numberOfEncoderBlocks: The total number of encoder blocks in the model, calculated dynamically
+
+    Methods:
+    - get_number_of_encoderblocks: Returns the total number of encoder blocks
+    - change_original_model: Allows for replacing the original model
+    - get_corrupted_model: Returns the current state of the corrupted model
+    - get_original_model: Returns the current state of the original model
+    """
     
     def __init__(self, model):
         
