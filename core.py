@@ -58,6 +58,10 @@ class faultInjectionModel:
             raise ValueError
         
         
+        return self.corrupted_model
+    
+    
+        
     def random_fault_in_linear(self, block_number):
         
         if block_number == -1:
@@ -76,18 +80,65 @@ class faultInjectionModel:
             
         else:
             raise ValueError
+        
+        
+        return self.corrupted_model
+            
             
     
-    def get_random_location_encoders(self, layer_num = -1, qkv = None):
-        if layer_num == -1:
-            layer_num = random.randint(0, self.numberOfEncoders - 1)
+    def random_fault_in_qkv(self, block_number, types = []):
         
-        if qkv == None:
-            qkv = random.randint(0, 2)
+        if block_number == -1:
+            block_number = random.randint(0, self.numberOfEncoderBlocks - 1)
+            
+            
+        if block_number >= 0 and block_number <= self.numberOfEncoderBlocks:
+            
+            if types == [] or ("query" in types and "value" in types and "key" in types):
+                qkv = random.randint(0,2)
+                
+            
+            elif "query" in types:
+                
+                if "key" in types:
+                    qkv = random.randint(0,1)
+                elif "value" in types:
+                    qkv = random.randint(0,1) * 2 
+                else:
+                    qkv = 0
+                     
+                     
+            elif "key" in types:
+                
+                if "value" in types:
+                    qkv = random.randint(1,2)
+                else:
+                    qkv = 1
+                    
+                    
+            elif "value" in types:
+                
+                qkv = 2
+                
+                
+            else:
+                raise ValueError
+            
+            
+            dim1, dim2 = self.original_model.encoder.layers[block_number].self_attention.in_proj_weight.size()
+            
+            dim1, dim2 = random.randint(qkv * dim2, (qkv + 1) * dim2), random.randint(0, dim2)
+            original_value = self.original_model.encoder.layers[block_number].self_attention.in_proj_weight[dim1][dim2]
+            faulty_value = bitflip(original_value)
+            
+            with torch.no_grad():
+                self.corrupted_model.encoder.layers[block_number].self_attention.in_proj_weight[dim1][dim2] = faulty_value
+            
+        else:
+            raise ValueError
         
-        dim1, dim2 = self.model.encoder.layers[layer_num].self_attention.in_proj_weight.size()
         
-        return layer_num, random.randint(qkv*dim2, (qkv + 1)*dim2), random.randint(0, dim2)
+        return self.corrupted_model
     
     
     
