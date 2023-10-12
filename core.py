@@ -183,7 +183,7 @@ class faultInjectionModel:
         
         dim1, dim2 = self.original_model.heads.head.weight.size()
         
-        rand_dim1, rand_dim2 = random.randin(0, dim1 - 1), random.randin(0, dim2 - 1)
+        rand_dim1, rand_dim2 = random.randint(0, dim1 - 1), random.randint(0, dim2 - 1)
         original_value = self.original_model.heads.head.weight[rand_dim1][rand_dim2]
         faulty_value = bitflip(original_value)
         
