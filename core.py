@@ -118,6 +118,13 @@ class faultInjectionModel:
             
     
     def random_fault_in_qkv(self, block_number, types = []):
+        """
+        Injects a random fault into a random weight in the Query, Key, or Value weights
+        of a given encoder block's self-attention layer.
+        
+        Returns:
+            corrupted_model (torch.nn.Module): The model with the fault injected.
+        """
         
         if block_number == -1:
             block_number = random.randint(0, self.numberOfEncoderBlocks - 1)
@@ -125,51 +132,40 @@ class faultInjectionModel:
             
         if block_number >= 0 and block_number <= self.numberOfEncoderBlocks:
             
-            if types == [] or ("query" in types and "value" in types and "key" in types):
-                qkv = random.randint(0,2)
-                
+            qkv_choice = None
             
-            elif "query" in types:
-                
-                if "key" in types:
-                    qkv = random.randint(0,1)
-                elif "value" in types:
-                    qkv = random.randint(0,1) * 2 
-                else:
-                    qkv = 0
-                     
-                     
-            elif "key" in types:
-                
-                if "value" in types:
-                    qkv = random.randint(1,2)
-                else:
-                    qkv = 1
-                    
-                    
-            elif "value" in types:
-                
-                qkv = 2
-                
+            if not types or all(t in types for t in ["query", "key", "value"]):
+                qkv_choice = random.randint(0, 2)
                 
             else:
-                raise ValueError
+                valid_types = [t for t in ["query", "key", "value"] if t in types]
+                
+                if not valid_types:
+                    raise ValueError("Invalid QKV types provided.")
+                
+                qkv_choice = valid_types[random.randint(0, len(valid_types) - 1)]
             
+            # Map to numeric index: "query"->0, "key"->1, "value"->2
+            qkv_map = {"query": 0, "key": 1, "value": 2}
+            qkv_index = qkv_map.get(qkv_choice, qkv_choice)
             
             dim1, dim2 = self.original_model.encoder.layers[block_number].self_attention.in_proj_weight.size()
+            rand_dim1 = random.randint(qkv_index * dim2, (qkv_index + 1) * dim2 - 1)
+            rand_dim2 = random.randint(0, dim2 - 1)
             
-            dim1, dim2 = random.randint(qkv * dim2, (qkv + 1) * dim2), random.randint(0, dim2)
-            original_value = self.original_model.encoder.layers[block_number].self_attention.in_proj_weight[dim1][dim2]
+            original_value = self.original_model.encoder.layers[block_number].self_attention.in_proj_weight[rand_dim1][rand_dim2]
             faulty_value = bitflip(original_value)
             
             with torch.no_grad():
-                self.corrupted_model.encoder.layers[block_number].self_attention.in_proj_weight[dim1][dim2] = faulty_value
+                self.corrupted_model.encoder.layers[block_number].self_attention.in_proj_weight[rand_dim1][rand_dim2] = faulty_value
+                
             
         else:
-            raise ValueError
+            raise ValueError("Invalid block number provided.")
         
         
         return self.corrupted_model
+    
     
     
     
