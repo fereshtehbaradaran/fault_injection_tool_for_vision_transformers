@@ -170,14 +170,25 @@ class faultInjectionModel:
     
     
     def random_fault_in_head(self):
+        """
+        Injects a random fault into a random weight in the head layer
+        of the VIT model.
+        
+        Returns:
+            corrupted_model (torch.nn.Module): The model with the fault injected.
+        """
+        
+        if not hasattr(self.original_model.heads, 'head'):
+            raise AttributeError("The model does not have a heads.head layer.")
+        
         dim1, dim2 = self.original_model.heads.head.weight.size()
         
-        dim1, dim2 = random.randin(0,dim1 - 1), random.randin(0,dim2 - 1)
-        original_value = self.original_model.heads.head.weight[dim1][dim2]
+        rand_dim1, rand_dim2 = random.randin(0, dim1 - 1), random.randin(0, dim2 - 1)
+        original_value = self.original_model.heads.head.weight[rand_dim1][rand_dim2]
         faulty_value = bitflip(original_value)
         
         with torch.no_grad():
-            self.corrupted_model.heads.head.weight[dim1][dim2] = faulty_value
+            self.corrupted_model.heads.head.weight[rand_dim1][rand_dim2] = faulty_value
         
         return self.corrupted_model    
     
@@ -186,11 +197,14 @@ class faultInjectionModel:
     def get_number_of_encoderblocks(self):
         return self.numberOfEncoderBlocks
     
+    
     def change_original_model(self, new_model):
         self.original_model = new_model
         
+        
     def get_corrupted_model(self):
         return self.corrupted_model
+    
     
     def get_original_model(self):
         return self.original_model
