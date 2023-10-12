@@ -1,11 +1,4 @@
 '''
-possible value:
-    A string which showes where the model stores
-'''
-path = ""
-
-
-'''
 possible values:
     empty list: any layer
     "conv2D"
