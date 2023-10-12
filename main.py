@@ -1,12 +1,10 @@
-from scenario import *
 import random
 from errors import *
 from core import *
 from helperFunctions import calculateNumberOfAllBits
 import torch
 
-
-def random_single_weight_injection(pfi):
+def check_layer_number(layer_number, layer_types):
     
     if layer_number == -1:
         
@@ -26,12 +24,56 @@ def random_single_weight_injection(pfi):
     or (layer_number > 2 or layer_number < 0):
         
         raise ScenarioConflictError
+    
+    return layer_number
+
+
+def random_single_weight_injection(pfi, layer_number = -1, block_number = -1, layer_types = []):
+    
+    try:
+        layer_number = check_layer_number(layer_number, layer_types)
+        
+    except ScenarioConflictError:
+        raise ScenarioConflictError("There is a Conflict in this Scenario.")
+    
 
     if layer_number == 0:
         return pfi.random_fault_in_conv()
     
-    elif layer_number == 1:
-        pass
+    elif layer_number == 1: # 0: layer norm, 1: kqv, 2: linear
+        
+        layer_norm = True if "layer norm" in layer_types else False
+        
+        query = True if "query" in layer_types else False
+        key = True if "key" in layer_types else False
+        value = True if "value" in layer_types else False
+        qkv = True if query or key or value else False
+        
+        linear = True if "linear" in layer_types else False
+        
+        type = -1
+        if layer_types == [] or (layer_norm and linear and qkv):
+            type = random.randint(0,2)
+            
+        elif layer_norm:
+            if linear:
+                type = random.randint(0,1) * 2
+            elif qkv:
+                type = random.randint(0,1)
+            else:
+                type = 0
+        
+        elif qkv:
+            if linear:
+                type = random.randint(1, 2)
+            else:
+                type = 1
+        
+        elif linear:
+            type = 2
+            
+        else:
+            raise ScenarioConflictError
     
     else:
         return pfi.random_fault_in_head()
@@ -39,7 +81,7 @@ def random_single_weight_injection(pfi):
     
 
     
-def random_weight_inj_BER (pfi, ber = BER):
+def random_weight_inj_BER (pfi, ber):
     """
     Inject faults into a PyTorch model according to a specific Bit Error Rate (BER).
     
