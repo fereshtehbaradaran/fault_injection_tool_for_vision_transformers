@@ -4,6 +4,7 @@ from helperFunctions import bitflip
 import torch
 
 
+
 class faultInjectionModel:
     
     def __init__(self, model):
@@ -15,16 +16,28 @@ class faultInjectionModel:
         
     
     def random_fault_in_conv(self):
+        """
+        Injects a random fault into a random weight in the conv_proj layer
+        of the VIT model.
+        
+        Returns:
+            corrupted_model (torch.nn.Module): The model with the fault injected.
+        """
+        
+        if not hasattr(self.original_model, 'conv_proj'):
+            raise AttributeError("The model does not have a conv2D layer.")
+        
         k, dim1, dim2, dim3 = self.original_model.conv_proj.weight.size()
         
-        k, dim1, dim2, dim3 = random.randint(0, k - 1), random.randint(0, dim1 - 1), random.randint(0, dim2 - 1), random.randint(0, dim3 - 1)
-        original_value = self.original_model.conv_proj.weight[k][dim1][dim2][dim3]
+        rand_k, rand_dim1, rand_dim2, rand_dim3 = random.randint(0, k - 1), random.randint(0, dim1 - 1), random.randint(0, dim2 - 1), random.randint(0, dim3 - 1)
+        original_value = self.original_model.conv_proj.weight[rand_k][rand_dim1][rand_dim2][rand_dim3]
         faulty_value = bitflip(original_value)
         
         with torch.no_grad():
-            self.corrupted_model.conv_proj.weight[k][dim1][dim2][dim3] = faulty_value
+            self.corrupted_model.conv_proj.weight[rand_k][rand_dim1][rand_dim2][rand_dim3] = faulty_value
         
         return self.corrupted_model
+    
     
     
     def random_fault_in_layer_norm(self, block_number):
