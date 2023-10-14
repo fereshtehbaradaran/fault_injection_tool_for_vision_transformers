@@ -77,7 +77,7 @@ class faultInjectionModel:
             
             
         if block_number == self.numberOfEncoderBlocks:
-            dim = self.original_model.encoder.ln.weight.size()
+            dim = self.original_model.encoder.ln.weight.size()[0]
             
             rand_dim = random.randint(0, dim - 1)
             original_value = self.original_model.encoder.ln.weight[rand_dim]
@@ -90,7 +90,7 @@ class faultInjectionModel:
         
         elif block_number >= 0 and block_number <= self.numberOfEncoderBlocks:
             ln_num = random.randint(1,2)
-            dim = getattr(self.original_model.encoder.layers[block_number], f'ln_{ln_num}').weight.size()
+            dim = getattr(self.original_model.encoder.layers[block_number], f'ln_{ln_num}').weight.size()[0]
             
             rand_dim = random.randint(0, dim - 1)
             original_value = getattr(self.original_model.encoder.layers[block_number], f'ln_{ln_num}').weight[rand_dim]
