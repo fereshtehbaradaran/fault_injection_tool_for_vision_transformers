@@ -90,7 +90,7 @@ def random_single_weight_injection(pfi, layer_number=-1, block_number=-1, layer_
 
 
     
-def random_weight_inj_BER (pfi, ber):
+def random_weight_inj_BER (pfi, ber, layer_number=-1, block_number=-1, layer_types=[]):
     """
     Inject faults into a PyTorch model according to a specific Bit Error Rate (BER).
     
@@ -111,7 +111,7 @@ def random_weight_inj_BER (pfi, ber):
     corruptedBits = int(allBits * ber)
     
     for i in range(corruptedBits):
-        faultyModel = random_single_weight_injection(pfi)
+        faultyModel = random_single_weight_injection(pfi, layer_number, block_number, layer_types)
         pfi.change_original_model(faultyModel)
         
     return pfi.get_corrupted_model()
