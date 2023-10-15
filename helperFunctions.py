@@ -25,6 +25,9 @@ def bitflip(x):
     
     numberOfBits = 32
     pos = random.randint(0, numberOfBits - 1)
+
+    while pos == 30:
+        pos = random.randint(0, numberOfBits - 1)
     
     fs = pack('f',x)  # Convert the float to its byte representation
     bval = list(unpack('BBBB',fs))
@@ -34,7 +37,7 @@ def bitflip(x):
     fs = pack('BBBB', *bval)
     fnew=unpack('f',fs)
     
-    return fnew[0] 
+    return fnew[0], pos
 
 
 
