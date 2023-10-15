@@ -35,6 +35,7 @@ class faultInjectionModel:
         self.original_model = model
         self.numberOfEncoderBlocks = len(list(list(model.children())[1].layers))
         self.corrupted_model = copy.deepcopy(self.original_model)
+        self.log = {}
         
         
     
@@ -54,7 +55,7 @@ class faultInjectionModel:
         
         rand_k, rand_dim1, rand_dim2, rand_dim3 = random.randint(0, k - 1), random.randint(0, dim1 - 1), random.randint(0, dim2 - 1), random.randint(0, dim3 - 1)
         original_value = self.original_model.conv_proj.weight[rand_k][rand_dim1][rand_dim2][rand_dim3]
-        faulty_value = bitflip(original_value)
+        faulty_value, pos = bitflip(original_value)
         
         with torch.no_grad():
             self.corrupted_model.conv_proj.weight[rand_k][rand_dim1][rand_dim2][rand_dim3] = faulty_value
@@ -81,7 +82,7 @@ class faultInjectionModel:
             
             rand_dim = random.randint(0, dim - 1)
             original_value = self.original_model.encoder.ln.weight[rand_dim]
-            faulty_value = bitflip(original_value)
+            faulty_value, pos = bitflip(original_value)
         
             with torch.no_grad():
                 self.corrupted_model.encoder.ln.weight[rand_dim] = faulty_value
@@ -94,7 +95,7 @@ class faultInjectionModel:
             
             rand_dim = random.randint(0, dim - 1)
             original_value = getattr(self.original_model.encoder.layers[block_number], f'ln_{ln_num}').weight[rand_dim]
-            faulty_value = bitflip(original_value)
+            faulty_value, pos = bitflip(original_value)
             
             with torch.no_grad():
                 getattr(self.corrupted_model.encoder.layers[block_number], f'ln_{ln_num}').weight[rand_dim] = faulty_value
@@ -126,7 +127,7 @@ class faultInjectionModel:
             
             rand_dim1, rand_dim2 = random.randint(0, dim1 - 1), random.randint(0, dim2 - 1)
             original_value = self.original_model.encoder.layers[block_number].mlp[mlp_num].weight[rand_dim1][rand_dim2]
-            faulty_value = bitflip(original_value)
+            faulty_value, pos = bitflip(original_value)
             
             with torch.no_grad():
                 self.corrupted_model.encoder.layers[block_number].mlp[mlp_num].weight[rand_dim1][rand_dim2] = faulty_value
@@ -177,7 +178,7 @@ class faultInjectionModel:
             rand_dim2 = random.randint(0, dim2 - 1)
             
             original_value = self.original_model.encoder.layers[block_number].self_attention.in_proj_weight[rand_dim1][rand_dim2]
-            faulty_value = bitflip(original_value)
+            faulty_value, pos = bitflip(original_value)
             
             with torch.no_grad():
                 self.corrupted_model.encoder.layers[block_number].self_attention.in_proj_weight[rand_dim1][rand_dim2] = faulty_value
@@ -208,7 +209,7 @@ class faultInjectionModel:
         
         rand_dim1, rand_dim2 = random.randint(0, dim1 - 1), random.randint(0, dim2 - 1)
         original_value = self.original_model.heads.head.weight[rand_dim1][rand_dim2]
-        faulty_value = bitflip(original_value)
+        faulty_value, pos = bitflip(original_value)
         
         with torch.no_grad():
             self.corrupted_model.heads.head.weight[rand_dim1][rand_dim2] = faulty_value
@@ -231,3 +232,11 @@ class faultInjectionModel:
     
     def get_original_model(self):
         return self.original_model
+    
+
+    def log_corrupted_bit(self, pos):
+        self.log[pos] = self.log.get(pos, 0) + 1
+
+    def get_logs(self):
+        return self.log
+
