@@ -26,8 +26,8 @@ def bitflip(x):
     numberOfBits = 32
     pos = random.randint(0, numberOfBits - 1)
 
-    while pos == 30:
-        pos = random.randint(0, numberOfBits - 1)
+    # while pos == 30:
+    #     pos = random.randint(0, numberOfBits - 1)
     
     fs = pack('f',x)  # Convert the float to its byte representation
     bval = list(unpack('BBBB',fs))
@@ -93,8 +93,8 @@ def check_layer_number(layer_number, layer_types):
                 
 
     elif layer_number not in [0, 1, 2] \
-            or (layer_number == 0 and "conv2D" not in layer_types) \
-            or (layer_number == 2 and "linear" not in layer_types) \
+            or (layer_number == 0 and ("conv2D" not in layer_types and len(layer_types) != 0)) \
+            or (layer_number == 2 and ("linear" not in layer_types and len(layer_types) != 0)) \
             or (layer_number == 1 and layer_types == ["conv2D"]):
         
         raise ScenarioConflictError("Invalid layer number or conflicting layer types.")
